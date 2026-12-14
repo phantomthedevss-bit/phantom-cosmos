@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#050713" />
+  <meta name="description" content="PHANTOM COSMOS — a procedural 3D universe simulator. Pilot a starship or drift through cinematic observer mode." />
+  <title>PHANTOM COSMOS — Universe Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css.gz" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="boot" class="boot-screen">
+    <div class="boot-mark">PC<span> / </span>01</div>
+    <div class="boot-title">PHANTOM <b>COSMOS</b></div>
+    <div class="boot-track"><i></i></div>
+    <div class="boot-status" id="boot-status">INITIALIZING DEEP SPACE...</div>
+  </div>
+
+  <main id="app" class="app-shell is-hidden">
+    <canvas id="universe" aria-label="Interactive 3D universe"></canvas>
+    <div class="space-vignette"></div>
+    <div class="scanlines"></div>
+
+    <header class="topbar glass">
+      <a class="brand" href="#top" aria-label="Phantom Cosmos home">
+        <span class="brand-symbol">✳</span>
+        <span><strong>PHANTOM</strong><small>COSMOS / EXPLORATION DIVISION</small></span>
+      </a>
+      <div class="top-center"><span class="live-dot"></span><span id="system-label">SOL SYSTEM</span><i>·</i><span id="mode-label">OBSERVER MODE</span></div>
+      <div class="top-actions">
+        <div class="clock"><span id="sim-clock">00:00:00</span><small>SIM TIME</small></div>
+        <button class="icon-button" id="sound-toggle" title="Toggle ambient sound" aria-label="Toggle ambient sound">♫</button>
+        <button class="icon-button" id="settings-open" title="Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <aside class="left-rail glass">
+      <div class="rail-head"><div><span class="eyebrow">MISSION CONTROL</span><h1>Star map</h1></div><span class="tiny-count" id="planet-count">08 BODIES</span></div>
+      <label class="select-label" for="system-select">STAR SYSTEM</label>
+      <div class="select-wrap"><select id="system-select" aria-label="Select star system"></select><span>⌄</span></div>
+      <div class="section-caption"><span>CELESTIAL BODIES</span><span>SELECT TO FOCUS</span></div>
+      <div id="planet-list" class="planet-list"></div>
+      <div class="rail-footer"><span class="signal-bars"><i></i><i></i><i></i><i></i></span><span>DEEP SPACE LINK ACTIVE</span></div>
+    </aside>
+
+    <section class="right-stack">
+      <div class="mission-card glass">
+        <div class="card-kicker"><span>ACTIVE OBJECTIVE</span><span class="mission-number">01 / 03</span></div>
+        <div class="mission-title" id="mission-title">First light</div>
+        <p id="mission-copy">Select a celestial body and begin your first observation.</p>
+        <div class="mission-progress"><i id="mission-progress"></i></div>
+        <div class="mission-foot"><span id="mission-state">0 / 1 COMPLETE</span><span>+250 XP</span></div>
+      </div>
+      <div class="target-card glass" id="target-card">
+        <div class="target-top"><span class="eyebrow">TARGET LOCK</span><span class="target-status"><i></i> TRACKING</span></div>
+        <div class="target-name" id="target-name">EARTH</div>
+        <div class="target-type" id="target-type">TERRESTRIAL PLANET · SOL III</div>
+        <div class="target-stats">
+          <div><small>RADIUS</small><b id="target-radius">1.00 R⊕</b></div>
+          <div><small>ORBIT</small><b id="target-orbit">1.00 AU</b></div>
+          <div><small>MOONS</small><b id="target-moons">01</b></div>
+        </div>
+        <button class="text-action" id="focus-target">CENTER TARGET <span>↗</span></button>
+      </div>
+    </section>
+
+    <div class="system-readout glass">
+      <div class="readout-item"><span class="readout-icon">⌖</span><span><small>SECTOR</small><b id="sector-readout">SOL / INNER RING</b></span></div>
+      <div class="readout-divider"></div>
+      <div class="readout-item"><span class="readout-icon">◈</span><span><small>VESSEL POSITION</small><b id="position-readout">0.00 / 0.00 / 95.00</b></span></div>
+      <div class="readout-divider"></div>
+      <div class="readout-item"><span class="readout-icon">⌁</span><span><small>VELOCITY</small><b id="velocity-readout">0.0 KM/S</b></span></div>
+    </div>
+
+    <div class="bottom-center glass">
+      <div class="mode-switch" role="group" aria-label="View mode">
+        <button id="observer-mode" class="mode-option active"><span>◉</span> OBSERVER</button>
+        <button id="flight-mode" class="mode-option"><span>✦</span> FLIGHT</button>
+      </div>
+      <div class="toolbar">
+        <button id="zoom-out" title="Zoom out">−</button>
+        <span>CAMERA</span>
+        <button id="zoom-in" title="Zoom in">+</button>
+        <i></i>
+        <button id="pause-toggle" title="Pause simulation">Ⅱ</button>
+        <button id="reset-view" title="Reset view">⟲</button>
+        <button id="photo-mode" title="Capture screenshot">▣</button>
+        <button id="fullscreen-toggle" title="Fullscreen">⛶</button>
+      </div>
+    </div>
+
+    <div class="flight-hint glass" id="flight-hint"><span class="hint-key">W A S D</span> MOVE <span class="hint-key">MOUSE</span> LOOK <span class="hint-key">SPACE</span> BOOST <span class="hint-key">C</span> DESCEND <span class="hint-key">ESC</span> RELEASE</div>
+
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-pad"><button data-key="KeyW">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
+      <div class="touch-actions"><button data-key="Space">BOOST</button><button data-key="KeyC">DOWN</button><button id="touch-brake">BRAKE</button></div>
+    </div>
+
+    <div class="bottom-right"><button id="help-open" class="help-button glass">? <span>CONTROLS</span></button><div class="build-tag">PHANTOM LABS <b>v1.0.0</b></div></div>
+
+    <div id="toast" class="toast glass"></div>
+    <div id="settings-modal" class="modal-backdrop">
+      <div class="modal glass">
+        <div class="modal-head"><div><span class="eyebrow">SIMULATION CONFIGURATION</span><h2>Preferences</h2></div><button class="icon-button" id="settings-close">×</button></div>
+        <label class="setting-row"><span><b>Render quality</b><small>Lower quality can improve mobile performance.</small></span><select id="quality-select"><option value="high">High</option><option value="balanced">Balanced</option><option value="low">Performance</option></select></label>
+        <label class="setting-row"><span><b>Orbit paths</b><small>Show planetary orbital guides.</small></span><input type="checkbox" id="orbits-toggle" checked /></label>
+        <label class="setting-row"><span><b>Celestial labels</b><small>Show names beside discovered bodies.</small></span><input type="checkbox" id="labels-toggle" checked /></label>
+        <label class="setting-row"><span><b>Camera shake</b><small>Subtle movement while accelerating.</small></span><input type="checkbox" id="shake-toggle" checked /></label>
+        <div class="modal-note">Simulation is procedural and stylized. Distances, sizes and orbital speeds are compressed for exploration.</div>
+      </div>
+    </div>
+    <div id="help-modal" class="modal-backdrop">
+      <div class="modal glass help-modal">
+        <div class="modal-head"><div><span class="eyebrow">FLIGHT MANUAL / 001</span><h2>How to explore</h2></div><button class="icon-button" id="help-close">×</button></div>
+        <div class="help-grid"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move ship</span></div><div><kbd>Mouse</kbd><span>Look / steer</span></div><div><kbd>SPACE</kbd><span>Engine boost</span></div><div><kbd>C</kbd><span>Descend</span></div><div><kbd>SHIFT</kbd><span>Brake</span></div><div><kbd>ESC</kbd><span>Release pointer</span></div></div>
+        <p class="help-copy">In Observer mode, drag to orbit the camera and use the wheel to zoom. Select any body in the Star map to inspect it. Switch to Flight to take control of your ship. On touchscreens, use the on-screen flight pad and drag across the scene to steer.</p>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js.gz"></script>
+</body>
+</html>
